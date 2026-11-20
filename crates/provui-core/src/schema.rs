@@ -3,7 +3,7 @@
 //! prov detects a workspace's controlled vocabularies and relations by resolving
 //! its config; flower renders and validates. This module is the seam between them:
 //! it turns a resolved [`WorkspaceConfig`] (plus the vocabularies its controlled
-//! fields point at) into a generic [`flower_core::Schema`]. flower-core never
+//! fields point at) into a generic [`flower_data::Schema`]. flower-core never
 //! learns the word "prov"; this crate owns the translation.
 //!
 //! - Each `fields.<name>` → a rule carrying its declared type. A field that also
@@ -51,8 +51,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use flower_core::schema::{Constraint, FieldRule, Schema};
-use flower_core::{Cardinality, FieldType, Icon, PathPat, Presentation, SegPat, Term, Tint};
+use flower_data::schema::{Constraint, FieldRule, Schema};
+use flower_data::{Cardinality, FieldType, Icon, PathPat, Presentation, SegPat, Term, Tint};
 use prov::workspace::FieldScopes;
 use prov::{Cardinality as ProvCardinality, FieldSpec, OpenClosed, Vocabulary, WorkspaceConfig};
 
@@ -438,7 +438,7 @@ mod tests {
     use super::*;
     // `.enum_constraint()`/`.reference()` are an extension trait now that
     // `FieldRule` is fig-schema's generic type.
-    use flower_core::{FieldRuleExt, Seg};
+    use flower_data::{FieldRuleExt, Seg};
 
     fn audience_config() -> (WorkspaceConfig, BTreeMap<String, Vocabulary>) {
         let mut config = WorkspaceConfig::default();

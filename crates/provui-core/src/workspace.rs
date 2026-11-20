@@ -11,7 +11,7 @@
 //! resolved once and kept: the effective config, the vocabularies its controlled
 //! fields point at, which region of the tree each scoped field declaration
 //! governs, the [`Facets`] its vocabulary implies, and the
-//! [`flower_core::Schema`] a content document is edited under. It is a
+//! [`flower_data::Schema`] a content document is edited under. It is a
 //! *view* — the name is the promise. Nothing here writes.
 //!
 //! ## Read-only, and why that is not a temporary state
@@ -32,7 +32,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use flower_core::{Choice, Schema};
+use flower_data::{Choice, Schema};
 use prov::index::FileIndex;
 use prov::workspace::FieldScopes;
 use prov::{
@@ -816,7 +816,7 @@ mod tests {
     use super::*;
     use crate::findings::{Severity, Site};
     use crate::links::{MetaLink, links_in};
-    use flower_core::Seg;
+    use flower_data::Seg;
 
     /// A three-document workspace on disk: a root, a child it contains, and a
     /// config document it points at.
@@ -1077,14 +1077,14 @@ mod tests {
         // message without the host drawing either.
         session
             .metadata_mut()
-            .set_view(flower_core::ViewMode::Pages);
+            .set_view(flower_data::ViewMode::Pages);
         let items = &session.metadata().page().items;
         let part_of = items
             .iter()
             .find(|i| i.path == [Seg::Key("part_of".into())])
             .expect("a row for part_of");
         let annotation = part_of.annotation.as_ref().expect("marked");
-        assert_eq!(annotation.severity, flower_core::annotate::Severity::Error);
+        assert_eq!(annotation.severity, flower_data::annotate::Severity::Error);
         assert!(
             annotation.message.starts_with("broken part_of link:"),
             "{:?}",
@@ -1310,7 +1310,7 @@ mod tests {
     }
 
     fn status_terms(view: &WorkspaceView, rel: &str) -> Option<Vec<String>> {
-        use flower_core::FieldRuleExt;
+        use flower_data::FieldRuleExt;
         let schema = view.schema_for(&view.absolute(Path::new(rel)));
         schema.rule_for(&[Seg::Key("status".into())]).map(|rule| {
             let (terms, closed) = rule.enum_constraint().expect("a closed enum");

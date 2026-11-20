@@ -15,5 +15,5 @@ categories = ["text-editors", "config"]
 prov.workspace = true
 fig.workspace = true
 fs-transaction.workspace = true
-flower-core.workspace = true
-leaf-core.workspace = true
+flower-data.workspace = true
+flower-doc.workspace = true

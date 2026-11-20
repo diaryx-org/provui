@@ -50,17 +50,15 @@ job
 > > run = RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps
 > *
 > > # `provui-core` is the crate that goes to crates.io, and it goes alone: a
-> > # consumer gets none of the features `provui-tui` turns on beside it in this
-> > # workspace. Checking it by itself is what proves it builds the way a
+> > # consumer gets none of the features another member turns on beside it in
+> > # this workspace. Checking it by itself is what proves it builds the way a
 > > # consumer sees it.
 > > id = package-isolation
 > > name = Package isolation
 > > run = cargo check -p provui-core --all-targets
 > *
 > > # The published crate alone, because the floor is a promise to its consumers
-> > # and `provui-tui` does not keep it: the terminal raster path under
-> > # `leaf-ratatui` wants a newer compiler than the core does, and the tui is
-> > # `publish = false`, so nobody is promised anything about it.
+> > # and nothing else in the workspace is promised to anyone.
 > > #
 > > # The version is read from `[workspace.package] rust-version`, so the pin
 > > # follows the declared floor, here and on the runner alike. `rustup run`

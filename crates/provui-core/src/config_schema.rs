@@ -33,8 +33,8 @@
 //! [`crate::rules`] for why the order is that way round, and for the builders
 //! that make an overlay's rows look like the ones beside them.
 
-use flower_core::schema::{FieldRule, Schema};
-use flower_core::{Consequence, FieldType, Icon, Severity, Term, Tint};
+use flower_data::schema::{FieldRule, Schema};
+use flower_data::{Consequence, FieldType, Icon, Severity, Term, Tint};
 use prov::{FIELD_TYPES, WorkspaceConfig};
 
 use crate::rules::{
@@ -546,7 +546,7 @@ fn field_type_gloss(ty: &str) -> &'static str {
 mod costly_tests {
     use super::*;
     use fig::Value;
-    use flower_core::{FieldRuleExt, Seg};
+    use flower_data::{FieldRuleExt, Seg};
 
     fn schema() -> Schema {
         config_schema(&WorkspaceConfig::default())
@@ -713,7 +713,7 @@ mod costly_tests {
                 Some((terms, _)) => terms.to_vec(),
                 None => continue,
             };
-            let orphans = flower_core::guards_without_terms(&rule.on_change, &terms);
+            let orphans = flower_data::guards_without_terms(&rule.on_change, &terms);
             assert!(
                 orphans.is_empty(),
                 "{field} guards values its vocabulary does not offer: {orphans:?}"
@@ -756,7 +756,7 @@ mod costly_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use flower_core::{FieldRuleExt, PathPat, Seg, SegPat};
+    use flower_data::{FieldRuleExt, PathPat, Seg, SegPat};
     use prov::config::{FieldSpec, OpenClosed};
     use prov::filing::{FilingSpec, Nest};
     use prov::grain::Grain;

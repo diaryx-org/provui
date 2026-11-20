@@ -1,6 +1,6 @@
 //! The rule builders [`config_schema`](crate::config_schema()) is written in.
 //!
-//! Public, and deliberately so. A [`Schema`](flower_core::Schema) resolves a
+//! Public, and deliberately so. A [`Schema`](flower_data::Schema) resolves a
 //! path by **first match wins** (`rule_for` returns the first rule whose pattern
 //! matches), so an application that keeps its own keys in a config document —
 //! prov permits a config surface to carry fields it never reads — composes by
@@ -22,8 +22,8 @@
 //! frontend restating what a "costly" field looks like.
 
 use fig::Value;
-use flower_core::schema::{Constraint, FieldRule};
-use flower_core::{
+use flower_data::schema::{Constraint, FieldRule};
+use flower_data::{
     Consequence, FieldType, Icon, PathPat, Presentation, SegPat, Severity, Term, Tint,
 };
 

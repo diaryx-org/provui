@@ -7,11 +7,11 @@
 //! it — the same core is meant to sit under a TUI, a SwiftUI app behind UniFFI,
 //! or a test harness:
 //!
-//! - [`ProvBackend`] — a [`flower_core::Backend`] that edits a prov document's
+//! - [`ProvBackend`] — a [`flower_data::Backend`] that edits a prov document's
 //!   embedded metadata through prov's carrier-aware
 //!   [`prov::edit::MetaEditor`]. Lossless: comments, key order, the
 //!   carrier/format, and the prose body are all preserved. Unlike
-//!   [`flower_core::FigBackend`] (a standalone config file, schema-free), a
+//!   [`flower_data::FigBackend`] (a standalone config file, schema-free), a
 //!   `ProvBackend` can carry the workspace **schema** — the controlled
 //!   vocabularies and relations resolved from the prov config — so a frontend
 //!   renders term pickers, spanning-link widgets, and type-directed edits.
@@ -19,7 +19,7 @@
 //!   model *and* a leaf body editor, reconciled on save.
 //! - [`schema_from_config`] — the adapter turning a resolved prov
 //!   [`WorkspaceConfig`](prov::config::WorkspaceConfig) (+ its vocabularies) into a
-//!   generic [`flower_core::Schema`] for the workspace's **content** documents.
+//!   generic [`flower_data::Schema`] for the workspace's **content** documents.
 //!   This is where prov's controlled vocabularies and spanning relation reach the
 //!   UI. [`schema_for_document`] is the same adapter for one document: a field
 //!   prov declares `under:` an index governs only the documents below it, so
@@ -46,7 +46,7 @@
 //!   unambiguous, and says so where they do not.
 //!   [`DocumentSession::apply_findings`] then hands each half to the editor that
 //!   owns it — leaf highlights under the prose, flower
-//!   [`Annotation`](flower_core::Annotation)s on the rows — so both widgets draw
+//!   [`Annotation`](flower_data::Annotation)s on the rows — so both widgets draw
 //!   them without the host drawing anything.
 //! - [`workspace`] — [`WorkspaceView`], which finds the workspace a document
 //!   belongs to and resolves a link to a document you can open. The one piece
@@ -99,9 +99,9 @@ pub use workspace::{Destination, WorkspaceView, reference_here, reference_withou
 use std::collections::HashMap;
 
 use fig::Value;
-use flower_core::schema::FieldRuleExt;
-use flower_core::tree::{self, to_fig};
-use flower_core::{Backend, BackendError, Choice, EditOp, Schema, Seg};
+use flower_data::schema::FieldRuleExt;
+use flower_data::tree::{self, to_fig};
+use flower_data::{Backend, BackendError, Choice, EditOp, Schema, Seg};
 use prov::edit::MetaEditor;
 use prov::{Document, MetaCarrier};
 
@@ -156,7 +156,7 @@ pub struct ProvBackend {
     /// Empty by default, which is the honest state of a backend over a document
     /// with no workspace behind it: there is nothing to enumerate, and flower
     /// opens a text line instead
-    /// ([`Model::begin_choose`](flower_core::Model::begin_choose) falls back).
+    /// ([`Model::begin_choose`](flower_data::Model::begin_choose) falls back).
     /// See [`set_candidates`](Self::set_candidates).
     candidates: HashMap<String, Vec<Choice>>,
 }
@@ -267,7 +267,7 @@ impl ProvBackend {
     /// key that is both a declared field with a vocabulary and a relation gets
     /// two rules from [`schema_from_config`], the field's first; a schema
     /// resolves first-match-wins, so the rule at that path is the
-    /// [`Enum`](flower_core::Constraint::Enum) and flower answers the picker
+    /// [`Enum`](flower_data::Constraint::Enum) and flower answers the picker
     /// from the vocabulary's own terms without asking a backend at all. Reading
     /// the same rule here is what keeps the two from disagreeing — there is no
     /// second precedence rule written down anywhere.
@@ -349,7 +349,7 @@ impl Backend for ProvBackend {
             EditOp::MoveItem { seq_path, from, to } => {
                 let len = tree::seq_len(&self.to_value()?, &seq_path)
                     .ok_or_else(|| BackendError("target is not a sequence".into()))?;
-                if let Some(order) = flower_core::backend::move_permutation(len, from, to) {
+                if let Some(order) = flower_data::backend::move_permutation(len, from, to) {
                     editor
                         .reorder_items(&to_fig(&seq_path), &order)
                         .map_err(be)?;
@@ -472,7 +472,7 @@ impl Backend for ProvBackend {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use flower_core::{Mode, Model};
+    use flower_data::{Mode, Model};
 
     const DOC: &str = "\
 ---
@@ -544,7 +544,7 @@ nested:
 
 Body prose.
 ";
-        flower_core::backend::conformance::check(|| {
+        flower_data::backend::conformance::check(|| {
             ProvBackend::open("note.md", FIXTURE).expect("open fixture")
         })
         .expect("prov backend honors the EditOp contract");
@@ -778,8 +778,8 @@ tags:
 
     #[test]
     fn schema_backed_backend_rejects_a_term_outside_a_closed_vocabulary() {
-        use flower_core::schema::{Constraint, FieldRule};
-        use flower_core::{FieldType, PathPat, Term};
+        use flower_data::schema::{Constraint, FieldRule};
+        use flower_data::{FieldType, PathPat, Term};
         // A prov document whose `audience` is a closed vocabulary.
         let doc = "---\ntitle: Note\naudience:\n- public\n---\n# Note\n";
         let schema = Schema::new(vec![

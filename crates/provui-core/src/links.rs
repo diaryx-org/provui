@@ -18,7 +18,7 @@
 //! link it.
 
 use fig::Value;
-use flower_core::Seg;
+use flower_data::Seg;
 use prov::Link;
 use prov::link::IdRef;
 

@@ -1,21 +1,18 @@
 [workspace]
 resolver = "3"
-# Listed rather than globbed, the way the rest of the family does it: the
-# frontends (a TUI over leaf-ratatui + flower-ratatui, a UniFFI facade later)
-# will be members too, and each one wants a line saying why it is here.
+# Listed rather than globbed, the way the rest of the family does it: a
+# frontend will be a member too, and each one wants a line saying why it is
+# here. The terminal frontend, provui-tui, is archived (`archive/`): it drew
+# the body with leaf-ratatui, which flower did not take in.
 members = [
   # The composition itself: no drawing, no event loop, no terminal.
   "crates/provui-core",
-  # The first frontend, and the reason the core is shaped the way it is: one
-  # binary linking one copy of each library, so the composition is exercised
-  # under a real event loop before any FFI is written.
-  "crates/provui-tui",
 ]
 
 [workspace.package]
 version = "0.7.0"
 edition = "2024"
-# Edition 2024 needs 1.85; flower-core's floor is 1.88, and a dependency's floor
+# Edition 2024 needs 1.85; flower-data's floor is 1.88, and a dependency's floor
 # is this crate's floor.
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
@@ -44,22 +41,10 @@ fig = "7"
 # stages it itself rather than borrowing a mutate op that would restamp.
 fs-transaction = "0.2"
 # The generic structural metadata editor. `ProvBackend` is an implementation of
-# its `Backend` trait; nothing here is upstreamed into it, because flower-core
+# its `Backend` trait; nothing here is upstreamed into it, because flower-data
 # does not know the word "prov" and should not learn it.
-flower-core = { git = "https://github.com/diaryx-org/flower", branch = "main" }
-# The rich-text body editor over twig. `default-features = false` so a consumer
-# that also links `leaf-ffi` unifies on one leaf-core copy rather than two.
-leaf-core = { git = "https://github.com/diaryx-org/leaf", branch = "main", default-features = false }
-
-# The two terminal widgets, which `provui-tui` embeds.
-#
-# flower and leaf, like prov, come from git, and every crate of each is named
-# with the same source — `branch = "main"`, spelled identically here and in
-# diaryx. That is what keeps one `Model` and one `Doc`: each widget
-# path-depends on its own core inside its own repository, so a widget and a
-# core from one source resolve to one copy, and a core from anywhere else would
-# be a second, different type. (`cargo tree -i leaf-core` proves there is
-# one.) To build against a checkout instead, turn on the git-URL patches in
-# `~/diaryx/.cargo/patches.toml`.
-leaf-ratatui = { git = "https://github.com/diaryx-org/leaf", branch = "main" }
-flower-ratatui = { git = "https://github.com/diaryx-org/flower", branch = "main" }
+flower-data = { git = "https://github.com/diaryx-org/flower", branch = "main" }
+# The rich-text body editor over twig, leaf's until it moved into flower.
+# `default-features = false` so a consumer that turns on fewer of its features
+# unifies on one flower-doc copy rather than two.
+flower-doc = { git = "https://github.com/diaryx-org/flower", branch = "main", default-features = false }

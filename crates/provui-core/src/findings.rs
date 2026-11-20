@@ -28,7 +28,7 @@
 
 use std::path::Path;
 
-use flower_core::Seg;
+use flower_data::Seg;
 use prov::prov_graph::field::Step;
 
 /// Where in a document a finding sits.

@@ -27,8 +27,8 @@
 //! is hand a frontend the lists it would need to do any of those:
 //! [`structural_keys`](Facets::structural_keys) and
 //! [`managed_keys`](Facets::managed_keys) are shaped to go straight into
-//! flower's [`set_demoted`](flower_core::Model::set_demoted) and
-//! [`with_managed`](flower_core::Model::with_managed) — one line for a frontend
+//! flower's [`set_demoted`](flower_data::Model::set_demoted) and
+//! [`with_managed`](flower_data::Model::with_managed) — one line for a frontend
 //! that wants diaryx's separation, and zero for one that wants a flat list.
 //!
 //! For the link half of the same question — *which* documents a relation field
@@ -37,7 +37,7 @@
 use std::collections::BTreeMap;
 
 use fig::Value;
-use flower_core::Seg;
+use flower_data::Seg;
 use prov::{Cardinality, FieldSpec, OpenClosed, Relation, RelationSet, WorkspaceConfig};
 
 /// The root's embedded policy block — prov's `prov:` key, one of the two homes
@@ -341,7 +341,7 @@ impl Facets {
 
     /// The keys present in `meta` that are prov's structure
     /// ([`Facet::structural`]) — shaped for
-    /// [`Model::set_demoted`](flower_core::Model::set_demoted).
+    /// [`Model::set_demoted`](flower_data::Model::set_demoted).
     ///
     /// Present in the document, not every key prov knows: demoting a key the
     /// document does not have is harmless but tells a reader nothing, and the
@@ -352,7 +352,7 @@ impl Facets {
 
     /// The keys present in `meta` that the workspace maintains
     /// ([`Facet::managed`]) — shaped for the `derived` argument of
-    /// [`Model::with_managed`](flower_core::Model::with_managed).
+    /// [`Model::with_managed`](flower_data::Model::with_managed).
     pub fn managed_keys(&self, meta: &Value) -> Vec<String> {
         self.keys_where(meta, |facet| facet.managed())
     }

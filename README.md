@@ -15,16 +15,16 @@ Everything under the UI is Rust, and each layer already exists and is tested:
 
 ```
 prov        (workspace / document library) ┐
-flower-core (structural metadata editor)   ├─ provui-core ─ a frontend
-leaf-core   (rich-text body editor)        ┘
+flower-data (structural metadata editor)   ├─ provui-core ─ a frontend
+flower-doc  (rich-text body editor)        ┘
 ```
 
 `provui-core` is where the three meet. It owns the composition and the
-translation between them — flower-core never learns the word "prov", and prov
+translation between them — flower-data never learns the word "prov", and prov
 knows nothing about editors — so a frontend is left with drawing and input
 handling and nothing else.
 
-- **`ProvBackend`** — the flower↔prov bridge: a `flower_core::Backend` over
+- **`ProvBackend`** — the flower↔prov bridge: a `flower_data::Backend` over
   prov's carrier-aware `MetaEditor`. Lossless, so comments, key order, the
   metadata carrier and the prose body all survive an edit. It is the second
   implementation of that trait, and it is checked against flower's own
@@ -44,7 +44,7 @@ handling and nothing else.
   body all preserved.
 - **`schema_from_config`** — the adapter turning a resolved prov
   `WorkspaceConfig` (plus the vocabularies its controlled fields point at) into
-  a generic `flower_core::Schema` for the workspace's *content* documents. This
+  a generic `flower_data::Schema` for the workspace's *content* documents. This
   is where prov's controlled vocabularies and its spanning relation reach the
   UI, so a frontend renders term pickers and link widgets instead of text boxes.
   **`schema_for_document`** is the same adapter for one document in particular:
@@ -170,13 +170,13 @@ first-match-wins, and why `rules` is public at all: see
 
 The core is frontend-neutral, and the plan is to prove that by using it twice.
 
-**First: a TUI** — `provui-tui`, which exists (see [Usage](#usage) below). It
-embeds [`leaf-ratatui`](https://github.com/diaryx-org/leaf) and
-[`flower-ratatui`](https://github.com/diaryx-org/flower) — the two widget crates
-that already exist for exactly these two editors. No FFI: it is one Rust binary
-linking one copy of each library, which makes it the cheapest possible test of
-whether the composition holds up under a real event loop, and the fastest thing
-to iterate the core against.
+**First: a TUI** — `provui-tui`, now archived (`archive/crates/provui-tui`).
+It embedded `leaf-ratatui` and `flower-ratatui`, the terminal widgets for the
+two editors. When leaf moved into flower, as `flower-doc` and its Dioxus
+editor, leaf's ratatui widget was archived rather than brought along, so the
+TUI has no body editor to draw with until flower has a terminal one again.
+Its source stays readable as the record of what a frontend needed from the
+core; the Usage section below describes it as it was.
 
 **Later: SwiftUI over UniFFI**, against the same core. The hardest binding
 already exists — `leaf` ships `leaf-ffi` + `leaf-swift` (LeafUI), a full
@@ -191,6 +191,9 @@ core does not expose, that is the core's gap, and fixing it there is what makes
 the second frontend cheap.
 
 ## Usage
+
+> provui-tui is archived (see [Frontends](#frontends)) and does not build from
+> this workspace; what follows is how it worked.
 
 `provui-tui`'s binary is `provui`, following the family: leaf-tui's is `leaf`
 and flower-tui's is `flower`.
@@ -337,7 +340,7 @@ string a person should not have to spell. flower's `e` opens a **picker** where
 the field has something to pick from and the text line where it does not, so
 there is one key for both and this host binds nothing new for it.
 
-What a reference field has to pick from is *other documents*, which flower-core
+What a reference field has to pick from is *other documents*, which flower-data
 — one document, no filesystem — can never enumerate. So it asks the backend, and
 `ProvBackend` answers from a map it was handed: `WorkspaceView::candidates_for`
 walks the workspace's reachable documents (prov's own population, so the config
@@ -565,7 +568,7 @@ its rules to `config_rules`:
 ```rust
 let mut rules = my_app_rules();                       // `myapp.*`, and any narrowing
 rules.extend(provui_core::config_schema::config_rules(&config));
-let schema = flower_core::Schema::new(rules);
+let schema = flower_data::Schema::new(rules);
 ```
 
 Prepending is what makes it an overlay rather than only an addition: an app that
@@ -624,9 +627,9 @@ yet — turn on the `[patch.crates-io]` in `~/diaryx/.cargo/config.toml`, copied
 from `~/diaryx/.cargo/patches.toml`, with four entries uncommented:
 
 ```toml
-leaf-core      = { path = "leaf/crates/leaf-core" }
+flower-doc      = { path = "leaf/crates/flower-doc" }
 leaf-ratatui   = { path = "leaf/crates/leaf-ratatui" }
-flower-core    = { path = "flower/crates/flower-core" }
+flower-data    = { path = "flower/crates/flower-data" }
 flower-ratatui = { path = "flower/crates/flower-ratatui" }
 ```
 
@@ -635,7 +638,7 @@ Each widget path-depends on its own core inside its own workspace, so patching
 only the widget leaves the graph holding two copies of that core — a registry one
 under `provui-core` and a path one under the widget — and `Model` and `Doc` stop
 being the same type across the two. It surfaces as a baffling type error rather
-than as anything mentioning duplicate crates. `cargo tree -i leaf-core` should
+than as anything mentioning duplicate crates. `cargo tree -i flower-doc` should
 show exactly one. The patch must be off again before any publish: `cargo
 publish` verifies by building, and would build against it.
 

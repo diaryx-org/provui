@@ -3,9 +3,9 @@
 //!
 //! A prov document is a metadata region plus a prose body. The session owns:
 //!
-//! - a [`flower_core::Model<ProvBackend>`] for the **metadata** (structural,
+//! - a [`flower_data::Model<ProvBackend>`] for the **metadata** (structural,
 //!   lossless, through prov's `MetaEditor`), and
-//! - a [`leaf_core::Doc`] for the **body** (a rich-text editor over its own
+//! - a [`flower_doc::Doc`] for the **body** (a rich-text editor over its own
 //!   buffer).
 //!
 //! The two regions are independent — there are no shared byte offsets — so they
@@ -28,7 +28,7 @@
 //! decides its own step boundaries: see `sync_history` for the one limit that
 //! follows from that.
 //!
-//! A workspace [`Schema`](flower_core::Schema) can be supplied at open
+//! A workspace [`Schema`](flower_data::Schema) can be supplied at open
 //! (`*_with_schema`) so the metadata model validates controlled fields and offers
 //! pickers; without one the session behaves exactly as a schema-free editor.
 //!
@@ -44,9 +44,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use fig::Value;
-use flower_core::annotate;
-use flower_core::{Annotation, Choice, Model, Schema, Seg, ViewMode};
-use leaf_core::{Doc, Format as BodyFormat};
+use flower_data::annotate;
+use flower_data::{Annotation, Choice, Model, Schema, Seg, ViewMode};
+use flower_doc::{Doc, Format as BodyFormat};
 use prov::{Document, MetaCarrier};
 
 use crate::ProvBackend;
@@ -78,7 +78,7 @@ fn se(e: impl std::fmt::Display) -> SessionError {
 /// A heading in a document's prose body.
 ///
 /// The piece of a document a `#locator` names: prov carries a locator on a link
-/// target and never resolves it, leaf's [`Doc::locate`](leaf_core::Doc::locate)
+/// target and never resolves it, leaf's [`Doc::locate`](flower_doc::Doc::locate)
 /// resolves one it is given, and this is the third corner — the locator you
 /// would *write* for where the caret is now.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -122,10 +122,10 @@ pub struct DocumentSession {
     /// The steps [`undo`](DocumentSession::undo) has taken back, most recent
     /// last. Cleared by the next fresh edit in either region.
     redo_journal: Vec<Region>,
-    /// leaf's [`revision`](leaf_core::Doc::revision) as of the last
+    /// leaf's [`revision`](flower_doc::Doc::revision) as of the last
     /// [`sync_history`](DocumentSession::sync_history).
     seen_body: u64,
-    /// flower's [`edit_seq`](flower_core::Model::edit_seq) as of the last
+    /// flower's [`edit_seq`](flower_data::Model::edit_seq) as of the last
     /// [`sync_history`](DocumentSession::sync_history).
     seen_meta: u64,
 }
@@ -137,9 +137,9 @@ pub struct DocumentSession {
 /// the other exists.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Region {
-    /// The prose body — a [`leaf_core::Doc`] step.
+    /// The prose body — a [`flower_doc::Doc`] step.
     Body,
-    /// The metadata — a [`flower_core::Model`] step.
+    /// The metadata — a [`flower_data::Model`] step.
     Meta,
 }
 
@@ -377,7 +377,7 @@ impl DocumentSession {
     /// half of "the row under the cursor, is that a link?".
     ///
     /// leaf keeps the caret as a byte offset into the same buffer the spans are
-    /// measured in ([`leaf_core::Doc::caret`]), so the two meet without a
+    /// measured in ([`flower_doc::Doc::caret`]), so the two meet without a
     /// conversion.
     pub fn body_link_at_caret(&self) -> Result<Option<BodyLink>, SessionError> {
         let links = self.body_links()?;
@@ -448,7 +448,7 @@ impl DocumentSession {
     /// about, and hold the rest for the host to read.
     ///
     /// **The highlight list is owned by this call.** leaf's
-    /// [`set_highlights`](leaf_core::Doc::set_highlights) replaces the whole
+    /// [`set_highlights`](flower_doc::Doc::set_highlights) replaces the whole
     /// set rather than adding to it — deliberately, so the host and the
     /// document can never disagree about what is on screen — so there is no way
     /// to "clear the finding highlights and keep the others". A session whose
@@ -462,13 +462,13 @@ impl DocumentSession {
     /// whatever glyph it draws in the margin.
     ///
     /// **The metadata half is owned the same way**, and by the same argument:
-    /// flower's [`set_annotations`](flower_core::Model::set_annotations)
+    /// flower's [`set_annotations`](flower_data::Model::set_annotations)
     /// replaces the whole set rather than adding to it, so the rows a session's
     /// findings are applied to carry those findings and nothing else. A host
     /// with annotations of its own composes the list and calls the model
     /// directly.
     ///
-    /// A [`Site::Meta`] finding becomes an [`Annotation`](flower_core::Annotation)
+    /// A [`Site::Meta`] finding becomes an [`Annotation`](flower_data::Annotation)
     /// at the same path — so the row `contents[2]` was narrowed to is the row
     /// that gets the marker — and a [`Site::Document`] one becomes an annotation
     /// at the **empty** path, which is flower's spelling for "the document".
@@ -479,14 +479,14 @@ impl DocumentSession {
     ///
     /// The severity map is total in one direction only: this crate draws two
     /// levels and flower draws three, so nothing here ever produces
-    /// [`Severity::Info`](flower_core::annotate::Severity::Info). prov has no
+    /// [`Severity::Info`](flower_data::annotate::Severity::Info). prov has no
     /// severity at all (see [`crate::findings`]), and inventing a third here
     /// would be inventing it twice.
     pub fn apply_findings(&mut self, findings: &[Finding]) {
         let highlights = findings
             .iter()
             .filter_map(|finding| match &finding.site {
-                Site::Body(span) => Some(leaf_core::Highlight {
+                Site::Body(span) => Some(flower_doc::Highlight {
                     start: span.start,
                     end: span.end,
                     id: finding.kind.to_string(),
@@ -522,7 +522,7 @@ impl DocumentSession {
     ///
     /// Exact, not inherited: a finding on `contents` does not answer for
     /// `contents[2]`. flower's
-    /// [`annotation_at`](flower_core::Model::annotation_at) is the other
+    /// [`annotation_at`](flower_data::Model::annotation_at) is the other
     /// question and inherits from the nearest annotated ancestor.
     pub fn meta_finding_at(&self, path: &[Seg]) -> Option<&Finding> {
         self.meta_findings()
@@ -544,8 +544,8 @@ impl DocumentSession {
     /// [`metadata_mut`](Self::metadata_mut) can edit through either without
     /// passing through anything of this crate's. What both editors *do* expose
     /// is a counter that moves on every change and on nothing else —
-    /// [`Doc::revision`](leaf_core::Doc::revision) and
-    /// [`Model::edit_seq`](flower_core::Model::edit_seq) — so the session reads
+    /// [`Doc::revision`](flower_doc::Doc::revision) and
+    /// [`Model::edit_seq`](flower_data::Model::edit_seq) — so the session reads
     /// those instead of asking the host to remember to tell it. A host that
     /// forgets to call this loses undo; it cannot get the *order* wrong, which
     /// is the failure worth designing against.

@@ -35,13 +35,13 @@ use crate::session::SessionError;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BodyLink {
     /// Byte range of the whole link construct **within the body text** — the
-    /// buffer a [`leaf_core::Doc`] holds, not the file on disk. A prov document
+    /// buffer a [`flower_doc::Doc`] holds, not the file on disk. A prov document
     /// is frontmatter plus body, and the frontmatter is not in these
     /// coordinates: offset 0 is the first byte of the prose.
     ///
     /// The same coordinates prov's own [`LinkSite::Body`](prov::LinkSite)
     /// reports, and the same ones a
-    /// [`leaf_core::Highlight`] is painted in, so a
+    /// [`flower_doc::Highlight`] is painted in, so a
     /// finding about a body link can be washed under it without any conversion.
     pub span: Range<usize>,
     /// The parsed link: its label, its target, and the wrapper it was written
