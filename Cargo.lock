@@ -235,7 +235,7 @@ dependencies = [
 [[package]]
 name = "fig-css"
 version = "0.1.0"
-source = "git+https://github.com/diaryx-org/fig-css?branch=main#41cd12c83c10dbdf9c214af51caefaec9ae72dc9"
+source = "git+https://github.com/diaryx-org/fig-css?branch=main#13e9959ff75859fdc4113ff4baab1f4f5cfa5f62"
 dependencies = [
  "fig",
 ]
@@ -325,7 +325,7 @@ checksum = "aedcfb3409746eddb02b9e19ebda1c3394f759a152e48ee875a0844d1b955484"
 [[package]]
 name = "flower-data"
 version = "0.6.4"
-source = "git+https://github.com/diaryx-org/flower?branch=main#e454ee8d97ed2ee7eb5c7fc588f7989768e0be5e"
+source = "git+https://tangled.org/adammharris.com/flower?branch=main#d24afa376aff684f67c9473846cde041d3603474"
 dependencies = [
  "anyhow",
  "fig",
@@ -340,7 +340,7 @@ dependencies = [
 [[package]]
 name = "flower-doc"
 version = "0.6.4"
-source = "git+https://github.com/diaryx-org/flower?branch=main#e454ee8d97ed2ee7eb5c7fc588f7989768e0be5e"
+source = "git+https://tangled.org/adammharris.com/flower?branch=main#d24afa376aff684f67c9473846cde041d3603474"
 dependencies = [
  "anyhow",
  "fig-css",

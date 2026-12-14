@@ -43,8 +43,8 @@ fs-transaction = "0.2"
 # The generic structural metadata editor. `ProvBackend` is an implementation of
 # its `Backend` trait; nothing here is upstreamed into it, because flower-data
 # does not know the word "prov" and should not learn it.
-flower-data = { git = "https://github.com/diaryx-org/flower", branch = "main" }
+flower-data = { git = "https://tangled.org/adammharris.com/flower", branch = "main" }
 # The rich-text body editor over twig, leaf's until it moved into flower.
 # `default-features = false` so a consumer that turns on fewer of its features
 # unifies on one flower-doc copy rather than two.
-flower-doc = { git = "https://github.com/diaryx-org/flower", branch = "main", default-features = false }
+flower-doc = { git = "https://tangled.org/adammharris.com/flower", branch = "main", default-features = false }
