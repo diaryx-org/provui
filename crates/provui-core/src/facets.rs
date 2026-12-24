@@ -82,8 +82,8 @@ pub struct RelationFacet {
     /// The spanning containment backbone — the relation the workspace unfolds
     /// along. At most one relation in a workspace is this.
     pub spanning: bool,
-    /// Set when this relation is one of the five **pointers** the root uses to
-    /// find the workspace's own machinery (`config`, `registry`, `recycle_bin`,
+    /// Set when this relation is one of the **pointers** the root uses to find
+    /// the workspace's own machinery (`config`, `registry`, `recycle_bin`,
     /// `history`, `about`). Followed one way and only from the root: the target
     /// is not content, carries no back-link, and is not in the spanning tree.
     pub pointer: bool,
@@ -96,10 +96,10 @@ pub struct RelationFacet {
 /// A field the workspace declared in `fields.<name>`.
 ///
 /// One declaration's worth: the workspace-wide one when the field has it, else
-/// the first of its scoped ones. A field prov 0.12 declares only `under:`
-/// indexes is still a declared field to every document — prov reads it in some
-/// region — and which declaration governs a given document, or whether any
-/// does, is [`prov::workspace::FieldScopes`]' question, asked by
+/// the first of its scoped ones. A field declared only `under:` indexes is
+/// still a declared field to every document — prov reads it in some region —
+/// and which declaration governs a given document, or whether any does, is
+/// [`prov::workspace::FieldScopes`]' question, asked by
 /// [`WorkspaceView::schema_for`](crate::WorkspaceView::schema_for) and not
 /// here. Classification is per workspace; the schema is per document.
 #[derive(Debug, Clone)]

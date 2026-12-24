@@ -3,7 +3,7 @@
 //! prov detects a workspace's controlled vocabularies and relations by resolving
 //! its config; flower renders and validates. This module is the seam between them:
 //! it turns a resolved [`WorkspaceConfig`] (plus the vocabularies its controlled
-//! fields point at) into a generic [`flower_data::Schema`]. flower-core never
+//! fields point at) into a generic [`flower_data::Schema`]. flower-data never
 //! learns the word "prov"; this crate owns the translation.
 //!
 //! - Each `fields.<name>` → a rule carrying its declared type. A field that also
@@ -26,8 +26,8 @@
 //!
 //! ## Which declaration a document is governed by
 //!
-//! prov 0.12 lets a field be declared more than once, each declaration `under:`
-//! an index: `status` is one closed set of terms below `Tasks`, another below
+//! prov lets a field be declared more than once, each declaration `under:` an
+//! index: `status` is one closed set of terms below `Tasks`, another below
 //! `Proposals`, and nothing at all elsewhere. Which declaration governs is then
 //! a fact about *where the document sits*, so a schema is really a per-document
 //! thing. There are two entry points because a caller does not always have a
@@ -40,10 +40,9 @@
 //! - [`schema_from_config`] / [`document_rules`] read only the declarations
 //!   that govern the whole workspace — the ones without an `under:` — which is
 //!   the right answer for a caller composing an overlay over the workspace's
-//!   vocabulary with no particular document in mind, and the only answer there
-//!   was before prov could scope a field. A field declared only under indexes
-//!   is absent from this schema, as it is absent from a document outside every
-//!   one of its scopes.
+//!   vocabulary with no particular document in mind. A field declared only
+//!   under indexes is absent from this schema, as it is absent from a document
+//!   outside every one of its scopes.
 //!
 //! For the *config* document rather than the content documents, see
 //! [`crate::config_schema`](mod@crate::config_schema).
@@ -311,7 +310,7 @@ fn rules_over<'a>(
 /// - **`attachment`** is a boolean, and typing `attachment: yes` where prov
 ///   wants `true` is a marker prov does not honour.
 /// - **`prov:`** is the *same vocabulary as the config document*, nested one
-///   level (spec §3: "the identical keys sit at top level" in a config
+///   level (spec §1: "the identical keys sit at top level" in a config
 ///   document, with no `prov:` wrapper). So it is governed by
 ///   [`config_rules`](crate::config_schema::config_rules) with every pattern
 ///   prefixed — one vocabulary, stated once, reaching both of its homes. A
@@ -430,7 +429,7 @@ fn vocab_terms(vocab: &Vocabulary) -> Vec<Term> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    // `.enum_constraint()`/`.reference()` are an extension trait now that
+    // `.enum_constraint()`/`.reference()` are an extension trait's:
     // `FieldRule` is fig-schema's generic type.
     use flower_data::{FieldRuleExt, Seg};
 

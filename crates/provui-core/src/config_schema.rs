@@ -9,12 +9,11 @@
 //! settings form.
 //!
 //! That is the whole point: `prov.yaml` is a document. flower can already
-//! render, type-direct and validate any prov document; the only thing missing
-//! was a schema saying that `fixity` is one of two words and `fields.<name>`
-//! is a field declaration. With it, an "add a field" menu becomes possible,
-//! `id_storage` becomes a picker instead of free text, and a typo like `fixity:
-//! alll` — which prov silently ignores, keeping the default — stops being
-//! reachable.
+//! render, type-direct and validate any prov document; what it needs is a
+//! schema saying that `fixity` is one of two words and `fields.<name>` is a
+//! field declaration. With it, an "add a field" menu is possible, `id_storage`
+//! is a picker instead of free text, and a typo like `fixity: alll` — which
+//! prov silently ignores, keeping the default — is not reachable.
 //!
 //! **Every spelling here is prov's, not ours.** The term lists mirror
 //! [`prov::diagnose`]'s accepted values, and the tests assert exactly that: each
@@ -60,8 +59,8 @@ pub const CONFIG_READONLY_KEYS: &[&str] = &["spec"];
 /// alphabetical cut, which a dropdown has nowhere to put a number for; a
 /// workspace that wants one writes it by hand and the editor leaves it alone.
 ///
-/// Views no longer take a grain as a key of their own: a view that groups by
-/// year says so in its `key:` expression (`year(created)`), which is text.
+/// A view takes no grain as a key of its own: a view that groups by year says
+/// so in its `key:` expression (`year(created)`), which is text.
 ///
 /// [`every_offered_term_is_one_prov_accepts`]: self
 /// [`the_nests_are_provs`]: self
@@ -173,13 +172,9 @@ pub fn config_rules(config: &WorkspaceConfig) -> Vec<FieldRule> {
                 at("path_style"),
                 "Link paths",
                 Icon::Link,
-                // `canonical` was retired upstream: it rendered a workspace-relative
-                // path *without* the leading slash, which is the one spelling that
-                // does not resolve from anywhere. prov now accepts `root | relative`
-                // only and migrates a workspace set to `canonical` onto `root`, which
-                // renders the same path plus the slash that makes the reading
-                // explicit. Offering it here would have kept writing a setting prov
-                // rejects.
+                // Only these two: prov reports a workspace set to the retired
+                // `canonical` and falls back to `root`, so offering it would
+                // write a setting prov rejects.
                 &[
                     ("root", "From the workspace root (/notes/a.md)"),
                     ("relative", "Relative to the linking document"),
@@ -238,9 +233,9 @@ pub fn config_rules(config: &WorkspaceConfig) -> Vec<FieldRule> {
 
     // ── fields: one entry per declared field ────────────────────────────────
     // A field is declared once, as a mapping, or several times, as a list of
-    // mappings each `under:` an index (prov 0.12) — `status` as one set of
-    // terms under `Tasks` and another under `Proposals`. The keys are the same
-    // in both spellings, so each rule is stated at both depths.
+    // mappings each `under:` an index — `status` as one set of terms under
+    // `Tasks` and another under `Proposals`. The keys are the same in both
+    // spellings, so each rule is stated at both depths.
     for form in [&["fields", "*"][..], &["fields", "*", "[]"][..]] {
         let at = |key: &str| path(&[form, &[key]].concat());
         rules.push(choice_terms(
@@ -353,21 +348,20 @@ pub fn config_rules(config: &WorkspaceConfig) -> Vec<FieldRule> {
         path(&["fixity"]),
         "Content checksums",
         Icon::Lock,
-        // Two answers, not three. It was a coverage tier (`attachments`/`all`)
-        // until prov 0.11; what a checksum covers is now read off each
-        // document's shape — an attachment's payload and a separated body get
-        // one, a combined body never does — so the only question left is
-        // whether to write them.
+        // Two answers, because the only question is whether to write them.
+        // What a checksum covers is read off each document's shape: an
+        // attachment's payload and a separated body get one, a combined body
+        // never does.
         &[("off", "No checksums"), ("on", "Checksums on")],
     ));
     rules.push(choice(
         path(&["confirmations"]),
         "Confirmations are measured against",
         Icon::Lock,
-        // What decides whether a confirmation still stands (prov 0.19). Under
-        // `content` each entry names the content digest it confirmed, which a
-        // tool can also check against the document's history; under `stamp`
-        // an edit stamp later than the entry unseats it.
+        // What decides whether a confirmation still stands. Under `content`
+        // each entry names the content digest it confirmed, which a tool can
+        // also check against the document's history; under `stamp` an edit
+        // stamp later than the entry unseats it.
         &[
             ("stamp", "The edit stamp"),
             ("content", "The content confirmed"),
@@ -378,9 +372,8 @@ pub fn config_rules(config: &WorkspaceConfig) -> Vec<FieldRule> {
         "People are named",
         Icon::Link,
         // Whether a person in `by`, `confirmed[].by` or an actor field must be
-        // a link to their person document (prov 0.19). Under `declared` a
-        // bare name is a finding, which prov can fix when exactly one person
-        // page matches it.
+        // a link to their person document. Under `declared` a bare name is a
+        // finding, which prov can fix when exactly one person page matches it.
         &[
             ("free", "However they are written"),
             ("declared", "By a link to their page"),
@@ -419,8 +412,7 @@ pub fn config_rules(config: &WorkspaceConfig) -> Vec<FieldRule> {
     // under (*aggregation*). Collapsing them — deriving the folder shape from
     // the grouping grain — is the arrangement MoReq2010 §1.4.5 permits and
     // warns about, because it makes a reading preference silently relocate
-    // files. prov used to spell both inside one view (`under`, `nest`); it now
-    // keeps them apart, and so does this schema.
+    // files. prov keeps them apart, and so does this schema.
     rules.push(text(
         path(&["views", "*", "label"]),
         "View name",
@@ -622,10 +614,9 @@ mod costly_tests {
     /// A field costly in one direction only warns on that direction and stays
     /// quiet on the other.
     ///
-    /// This is the assertion the whole per-value design exists for. Before
-    /// `Consequence` the only vocabulary was a tint on the row, which would have
-    /// warned on the harmless answer too — and a warning that fires either way
-    /// is how a reader learns to click through warnings.
+    /// This is the assertion the whole per-value design exists for. A tint on
+    /// the row would warn on the harmless answer too — and a warning that fires
+    /// either way is how a reader learns to click through warnings.
     #[test]
     fn a_field_costly_in_one_direction_warns_on_that_direction_only() {
         let schema = schema();
@@ -977,7 +968,7 @@ mod tests {
     }
 
     /// Policy axes are typed, so the editor renders a toggle rather than free
-    /// text — the thing that made `fixity: alll` possible.
+    /// text, where `fixity: alll` could be typed.
     #[test]
     fn policy_axes_are_typed() {
         let schema = config_schema(&config_with(&[]));
@@ -1036,7 +1027,7 @@ mod tests {
 
     /// The view block is governed through the wildcard: its two expressions are
     /// text, and none of the keys prov retired is governed — a row for `group:`
-    /// would offer to write a view prov no longer reads.
+    /// would offer to write a view prov does not read.
     #[test]
     fn a_view_entry_is_governed_as_two_expressions() {
         let schema = config_schema(&config_with(&[("people", Some(ProvFieldType::Str))]));
@@ -1128,7 +1119,7 @@ mod tests {
     }
 
     /// A field's stamp is a closed picker over prov's two, and the top-level
-    /// `updated`/`created` keys prov stopped reading are not offered.
+    /// `updated`/`created` keys, which prov does not read, are not offered.
     #[test]
     fn a_stamp_is_declared_on_its_field() {
         let schema = config_schema(&config_with(&[]));

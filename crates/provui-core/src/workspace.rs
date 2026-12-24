@@ -330,7 +330,7 @@ impl WorkspaceView {
         // from the map afterwards — see `ProvBackend::set_candidates`. A
         // workspace that cannot be walked is a workspace with no candidates,
         // not a document that cannot be opened: the field falls back to free
-        // text, which is what it was before there was a picker at all.
+        // text.
         if let Ok(map) = self.candidates_map(&path) {
             session.set_candidates(map);
         }
@@ -417,7 +417,8 @@ impl WorkspaceView {
     ///
     /// Path targets and `id:` handles resolve; a nominal (`[[My File]]`) target
     /// does not, because resolving one needs a title index over the whole
-    /// workspace and that is a scan an editor should not do behind a keystroke.
+    /// workspace and that is a scan an editor should not do behind a keystroke:
+    /// it is read as a relative path, and comes back a document not on disk.
     /// Use [`resolve_nominal`](Self::resolve_nominal) to pay for it deliberately.
     ///
     /// Generic over [`AnyLink`], which is what lets a link written in the prose
@@ -433,8 +434,9 @@ impl WorkspaceView {
     /// Separate because of what it costs: the index is a scan from the root, and
     /// a `[[My File]]` link is the only kind that needs one. A frontend that
     /// follows links from the keyboard should call [`resolve`](Self::resolve)
-    /// first and fall back to this only when it comes back
-    /// [`Unresolvable`](Destination::Unresolvable).
+    /// first and fall back to this only when it comes back a
+    /// [`Document`](Destination::Document) that does not exist, which is how an
+    /// unindexed title reads.
     pub fn resolve_nominal(
         &self,
         doc: &Path,
@@ -516,9 +518,8 @@ impl WorkspaceView {
     /// document and censuses its links, which is the price of a save. It is not
     /// free for every document: run on an index, it walks the subtree under it,
     /// and run on the workspace root it walks the workspace. A frontend that
-    /// wants this after every keystroke should not have it; after a save, which
-    /// is what `provui-tui` does, it is proportional to what the document
-    /// contains.
+    /// wants this after every keystroke should not have it; after a save it is
+    /// proportional to what the document contains.
     ///
     /// The bound is also why the answer is narrower than `prov check` on the
     /// whole workspace: a finding lodged against *this* document by a walk that
@@ -1014,8 +1015,8 @@ mod tests {
         );
     }
 
-    /// Applying findings washes the body ones under the text, and leaves the
-    /// metadata ones for the host to draw.
+    /// Applying findings washes the body ones under the text, and annotates the
+    /// rows the metadata ones sit on.
     #[test]
     fn applying_findings_highlights_the_body_and_holds_the_rest() {
         let vault = Vault::new("apply_findings");
@@ -1336,8 +1337,7 @@ mod tests {
         );
 
         // With no document in hand there is no workspace-wide declaration to
-        // read, so the field is absent — the answer there was before prov could
-        // scope a field, and still the right one for a caller with no document.
+        // read, so the field is absent.
         assert!(
             view.content_schema()
                 .rule_for(&[Seg::Key("status".into())])

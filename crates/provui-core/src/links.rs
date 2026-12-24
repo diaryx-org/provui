@@ -28,9 +28,7 @@ use crate::facets::{Facet, Facets};
 ///
 /// prov's own [`Target`](prov::Target) is the *resolved* answer and needs a
 /// workspace to produce; this is what can be known from the string, which is
-/// what an editor drawing a row has. The two line up variant for variant, so a
-/// frontend that starts with this and later gains a workspace does not restate
-/// its rendering.
+/// what an editor drawing a row has.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TargetKind {
     /// A path — relative to the document, or workspace-absolute with a leading
@@ -160,10 +158,10 @@ impl AnyLink for crate::BodyLink {
 /// checked before anything else because `id:ajp7eq` is also a syntactically
 /// valid relative path, and prov reads the scheme first.
 ///
-/// Crate-visible rather than private because [`crate::body_links`] classifies a
-/// prose link with it: the same target written in `contents` and written in a
-/// paragraph is the same target, and two copies of this would be two chances to
-/// disagree about `id:`.
+/// Crate-visible rather than private because [`mod@crate::body_links`]
+/// classifies a prose link with it: the same target written in `contents` and
+/// written in a paragraph is the same target, and two copies of this would be
+/// two chances to disagree about `id:`.
 pub(crate) fn kind_of(link: &Link) -> TargetKind {
     if link.is_same_document() {
         return TargetKind::SameDocument;

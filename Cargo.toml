@@ -2,8 +2,8 @@
 resolver = "3"
 # Listed rather than globbed, the way the rest of the family does it: a
 # frontend will be a member too, and each one wants a line saying why it is
-# here. The terminal frontend, provui-tui, is archived (`archive/`): it drew
-# the body with leaf-ratatui, which flower did not take in.
+# here. The terminal frontend, provui-tui, is archived and does not build
+# (`archive/README.md`).
 members = [
   # The composition itself: no drawing, no event loop, no terminal.
   "crates/provui-core",
@@ -44,7 +44,7 @@ fs-transaction = "0.2"
 # its `Backend` trait; nothing here is upstreamed into it, because flower-data
 # does not know the word "prov" and should not learn it.
 flower-data = { git = "https://tangled.org/adammharris.com/flower", branch = "main" }
-# The rich-text body editor over twig, leaf's until it moved into flower.
+# The rich-text body editor over twig, called leaf in provui's comments.
 # `default-features = false` so a consumer that turns on fewer of its features
 # unifies on one flower-doc copy rather than two.
 flower-doc = { git = "https://tangled.org/adammharris.com/flower", branch = "main", default-features = false }

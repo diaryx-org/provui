@@ -28,14 +28,15 @@
 //! decides its own step boundaries: see `sync_history` for the one limit that
 //! follows from that.
 //!
-//! A workspace [`Schema`](flower_data::Schema) can be supplied at open
-//! (`*_with_schema`) so the metadata model validates controlled fields and offers
-//! pickers; without one the session behaves exactly as a schema-free editor.
+//! A workspace [`Schema`] can be supplied at open (`*_with_schema`) so the
+//! metadata model validates controlled fields and offers pickers; without one
+//! the session behaves exactly as a schema-free editor.
 //!
-//! File I/O lives here (not in flower-core/leaf-core, which stay fs-agnostic). A
-//! frontend that wants fixity and the `updated` stamp maintained routes the write
-//! through prov's `Storage`/`mutate` layer instead; this foundation writes the
-//! bytes directly, which is the unopinionated floor a frontend builds on.
+//! File I/O lives here (not in flower-data/flower-doc, which stay fs-agnostic).
+//! A frontend that wants fixity and the `updated` stamp maintained routes the
+//! write through prov's `Storage`/`mutate` layer instead; this foundation
+//! writes the bytes directly, which is the unopinionated floor a frontend
+//! builds on.
 //!
 //! This is the surface a UniFFI facade will wrap, and the surface a TUI drives
 //! directly.
@@ -111,9 +112,9 @@ pub struct DocumentSession {
     on_disk: Option<String>,
     /// The findings most recently handed to
     /// [`apply_findings`](DocumentSession::apply_findings). Kept because the
-    /// body half of them becomes leaf highlights the widget draws by itself,
-    /// while the metadata half has nowhere to go yet — see
-    /// [`meta_findings`](DocumentSession::meta_findings).
+    /// editors take only what they draw: the `kind` and severity prov reported
+    /// are read back from here, and a [`Site::Document`] finding has no row or
+    /// range to be drawn at.
     findings: Vec<Finding>,
     /// Which editor took each step, oldest first — the order
     /// [`undo`](DocumentSession::undo) walks back through. See
@@ -145,10 +146,9 @@ pub enum Region {
 
 /// The grammar a document's body is written in, from its path.
 ///
-/// leaf is grammar-agnostic and prov already knows which extensions mean what,
-/// so the only thing missing was asking. A path prov does not recognize as
-/// content falls back to Markdown — including a whole-file config document,
-/// which has no body for the format to apply to.
+/// leaf is grammar-agnostic and prov knows which extensions mean what. A path
+/// prov does not recognize as content falls back to Markdown — including a
+/// whole-file config document, which has no body for the format to apply to.
 fn body_format_of(path: &Path) -> BodyFormat {
     match prov::ContentFormat::from_extension(path) {
         Some(prov::ContentFormat::Djot) => BodyFormat::Djot,
@@ -445,7 +445,8 @@ impl DocumentSession {
     }
 
     /// Take on a set of findings: wash the body ones under the text they are
-    /// about, and hold the rest for the host to read.
+    /// about, hang the metadata ones on their rows, and hold the whole list for
+    /// the host to read.
     ///
     /// **The highlight list is owned by this call.** leaf's
     /// [`set_highlights`](flower_doc::Doc::set_highlights) replaces the whole
@@ -468,20 +469,18 @@ impl DocumentSession {
     /// with annotations of its own composes the list and calls the model
     /// directly.
     ///
-    /// A [`Site::Meta`] finding becomes an [`Annotation`](flower_data::Annotation)
-    /// at the same path — so the row `contents[2]` was narrowed to is the row
-    /// that gets the marker — and a [`Site::Document`] one becomes an annotation
-    /// at the **empty** path, which is flower's spelling for "the document".
-    /// That is deliberately not a row: nothing draws the root, so a finding
-    /// about the file rather than about anything written in it stays the host's
-    /// to report, which is what [`findings`](Self::findings) is for.
+    /// A [`Site::Meta`] finding becomes an [`Annotation`] at the same path — so
+    /// the row `contents[2]` was narrowed to is the row that gets the marker —
+    /// and a [`Site::Document`] one becomes an annotation at the **empty**
+    /// path, which is flower's spelling for "the document". That is
+    /// deliberately not a row: nothing draws the root, so a finding about the
+    /// file rather than about anything written in it stays the host's to
+    /// report, which is what [`findings`](Self::findings) is for.
     /// [`Site::Body`] findings go to leaf and nowhere else.
     ///
-    /// The severity map is total in one direction only: this crate draws two
-    /// levels and flower draws three, so nothing here ever produces
-    /// [`Severity::Info`](flower_data::annotate::Severity::Info). prov has no
-    /// severity at all (see [`crate::findings`]), and inventing a third here
-    /// would be inventing it twice.
+    /// The severity map is total in one direction only: prov and this crate
+    /// have two levels and flower draws three, so nothing here ever produces
+    /// [`Severity::Info`](flower_data::annotate::Severity::Info).
     pub fn apply_findings(&mut self, findings: &[Finding]) {
         let highlights = findings
             .iter()
@@ -538,9 +537,9 @@ impl DocumentSession {
     /// ## Why it is polled rather than pushed
     ///
     /// Neither editor has an edit *entry point* the session could wrap. A
-    /// keystroke reaches leaf through `leaf_ratatui::handle_key` and flower
-    /// through `flower_ratatui::handle_key`, both of which take the editor
-    /// directly, and a host holding [`body_mut`](Self::body_mut) and
+    /// keystroke reaches each through its own widget's key handler
+    /// (`flower_ratatui::handle_key` is one), which takes the editor directly,
+    /// and a host holding [`body_mut`](Self::body_mut) and
     /// [`metadata_mut`](Self::metadata_mut) can edit through either without
     /// passing through anything of this crate's. What both editors *do* expose
     /// is a counter that moves on every change and on nothing else —
@@ -751,7 +750,7 @@ impl DocumentSession {
     fn write(&mut self, expect: Option<String>) -> Result<(), SessionError> {
         let full = self.reassemble()?;
         // Resolve a symlink first: a rename over the link would replace it with
-        // a regular file, where the plain write this replaced went through it.
+        // a regular file and leave the file it points at unwritten.
         let target = std::fs::canonicalize(&self.path).unwrap_or_else(|_| self.path.clone());
         let (root, name) = match (target.parent(), target.file_name()) {
             (Some(dir), Some(name)) if !dir.as_os_str().is_empty() => (dir, Path::new(name)),
@@ -1034,11 +1033,10 @@ And what it costs.
         assert!(!session.can_undo());
     }
 
-    /// The task that made leaf's `can_undo` exact, held at the session: five
-    /// characters typed and undone until the body stops moving leave nothing
-    /// to undo, and every `undo` says whether it moved — the same answer the
-    /// body's revision gives, so a host never has to watch the revision to
-    /// learn it.
+    /// leaf's `can_undo` is exact, and the session's is too: five characters
+    /// typed and undone until the body stops moving leave nothing to undo, and
+    /// every `undo` says whether it moved — the same answer the body's revision
+    /// gives, so a host never has to watch the revision to learn it.
     #[test]
     fn undo_says_whether_it_moved_and_can_undo_ends_with_the_body() {
         const DOC: &str = "---\ntitle: Old Title\n---\nOriginal body.\n";
@@ -1148,7 +1146,7 @@ And what it costs.
     }
 
     /// A save through a symlink writes the file it points at and leaves the link
-    /// a link, as the plain write it replaced did.
+    /// a link.
     #[cfg(unix)]
     #[test]
     fn a_save_through_a_symlink_keeps_the_link() {

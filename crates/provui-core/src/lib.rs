@@ -1,8 +1,8 @@
 //! provui-core — a frontend-neutral UI composition core over
 //! [`prov`](https://docs.rs/prov).
 //!
-//! prov describes a plaintext workspace; [`flower`](https://docs.rs/flower-core)
-//! edits structured metadata; [`leaf`](https://docs.rs/leaf-core) edits prose.
+//! prov describes a plaintext workspace; [`flower_data`] (called flower here)
+//! edits structured metadata; [`flower_doc`] (called leaf here) edits prose.
 //! This crate is the composition of the three, with no opinion about what draws
 //! it — the same core is meant to sit under a TUI, a SwiftUI app behind UniFFI,
 //! or a test harness:
@@ -41,13 +41,10 @@
 //!   following one from the metadata cursor are the same code.
 //! - [`findings`] — what prov's integrity check says about one document,
 //!   placed: a broken link becomes a metadata path or a byte range in the body,
-//!   which is a place an editor can draw. prov reports a relation's *name*; this
-//!   recovers the list index where the document's own links make that
-//!   unambiguous, and says so where they do not.
-//!   [`DocumentSession::apply_findings`] then hands each half to the editor that
-//!   owns it — leaf highlights under the prose, flower
-//!   [`Annotation`](flower_data::Annotation)s on the rows — so both widgets draw
-//!   them without the host drawing anything.
+//!   which is a place an editor can draw. [`DocumentSession::apply_findings`]
+//!   then hands each half to the editor that owns it — leaf highlights under
+//!   the prose, flower [`Annotation`](flower_data::Annotation)s on the rows —
+//!   so both widgets draw them without the host drawing anything.
 //! - [`workspace`] — [`WorkspaceView`], which finds the workspace a document
 //!   belongs to and resolves a link to a document you can open. The one piece
 //!   that reads the filesystem, and read-only. It also runs that backwards:
@@ -68,8 +65,9 @@
 //! structure from the values a person typed — diaryx does — but *how* is a
 //! product decision, and a mobile inspector, a terminal band and a settings
 //! sheet do not want the same one. The classification is general and lives here
-//! once; the arrangement is local and lives in the frontend. `provui-tui`'s
-//! `nav` module is a worked example of the whole policy, and it is two lines.
+//! once; the arrangement is local and lives in the frontend. The archived
+//! terminal frontend's `archive/crates/provui-tui/src/nav.rs` is a worked
+//! example of the whole policy, and it is two lines.
 //!
 //! Scope: the single-document metadata surface (prov's `edit` layer), plus
 //! read-only navigation across documents. Relation fields that *maintain inverse
@@ -494,7 +492,7 @@ Body prose that must survive metadata edits.
     }
 
     fn select(model: &mut Model<ProvBackend>, path: &[Seg]) {
-        // `select_row`, not a write to `selected`: the field is flower's own now,
+        // `select_row`, not a write to `selected`: the field is flower's own,
         // and the setter is what asserts the tree projection this index belongs to.
         let index = model
             .rows
@@ -505,7 +503,7 @@ Body prose that must survive metadata edits.
     }
 
     fn type_value(model: &mut Model<ProvBackend>, text: &str) {
-        // `..`: an edit now also carries the path it belongs to, which this
+        // `..`: an edit also carries the path it belongs to, which this
         // helper has no use for — it types into whatever is already open.
         if let Mode::Editing { buffer, .. } = &mut model.mode {
             buffer.clear();

@@ -140,11 +140,11 @@ pub fn costly(mut rule: FieldRule, tint: Tint, why: &str) -> FieldRule {
 
 /// Mark one *answer* as the costly one.
 ///
-/// The shape most of a workspace config actually has: `recycle_bin` is not
-/// dangerous, `recycle_bin: false` is; `identity` is not expensive, turning
-/// it to `none` is. Marking the field would warn on the harmless answer too,
-/// and a warning that fires either way is how a reader learns to click through
-/// warnings.
+/// The shape most of a workspace config actually has: `record_deletions` is not
+/// dangerous, `record_deletions: false` is; `identity` is not expensive,
+/// turning it to `none` is. Marking the field would warn on the harmless answer
+/// too, and a warning that fires either way is how a reader learns to click
+/// through warnings.
 ///
 /// No tint, deliberately. A tint is a property of the row, and the row is not
 /// dangerous — one of its answers is. The warning belongs to the moment the

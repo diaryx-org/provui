@@ -1,11 +1,11 @@
 //! What is wrong with a document, placed where an editor can draw it.
 //!
-//! prov's [`Finding`](prov::Finding) is a workspace-level answer: a broken link,
-//! a term outside a closed vocabulary, a child that does not link back. It names
-//! the document and — for the link findings — the *site*, which is either a
-//! relation's name or a byte span in the body. That is exactly the right shape
-//! for a report and one step short of what an editor needs, which is a place in
-//! one of its two panes.
+//! prov's [`Finding`](prov::Finding) is a workspace-level answer: a broken
+//! link, a term outside a closed vocabulary, a child that does not link back.
+//! It names the document and — for the link findings — the *site*, which is
+//! either a relation's name and list index or a byte span in the body. That is
+//! exactly the right shape for a report and one step short of what an editor
+//! needs, which is a place in one of its two panes.
 //!
 //! This module is that step. A [`Site`] is either a metadata path (the same
 //! `Vec<Seg>` a [`MetaLink`](crate::MetaLink) and a flower row carry), a byte
@@ -13,18 +13,14 @@
 //! are in), or the document as a whole — for the findings that are about the
 //! file rather than about anything written in it.
 //!
-//! ## Nothing is lost on the way any more
+//! ## Nothing is lost on the way
 //!
-//! Two things this module used to reconstruct, prov now states. A
-//! `LinkSite::Relation` carries the list **index** beside the field name, so a
+//! A `LinkSite::Relation` carries the list **index** beside the field name, so a
 //! broken third item of a `contents:` list arrives as `contents[2]` rather than
-//! as "somewhere in `contents`" — this module used to match the finding's
-//! target text against the document's own links to recover it, and gave up on
-//! a list naming one target twice. And a finding carries its own
-//! [severity](prov::Finding::severity), drawn on the same line this crate drew
-//! it — drift or advice is a warning, a broken structure is an error — so the
-//! list of warning kinds that lived here is gone with the reason for it. A
-//! finding prov adds arrives with prov's own judgement of how loud it is.
+//! as "somewhere in `contents`". And a finding carries its own
+//! [severity](prov::Finding::severity) — drift or advice is a warning, a broken
+//! structure is an error — so a finding prov adds arrives with prov's own
+//! judgement of how loud it is.
 
 use std::path::Path;
 
@@ -35,8 +31,8 @@ use prov::prov_graph::field::Step;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Site {
     /// In the metadata, at this path — `[Key("part_of")]`, or
-    /// `[Key("contents"), Index(2)]` where the item was recoverable. The path a
-    /// frontend compares against its metadata cursor.
+    /// `[Key("contents"), Index(2)]` for an item of a list. The path a frontend
+    /// compares against its metadata cursor.
     Meta(Vec<Seg>),
     /// In the prose body, at this byte range — the same coordinates
     /// [`crate::BodyLink::span`] and leaf's caret use, so a finding about a body

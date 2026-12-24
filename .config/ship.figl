@@ -8,8 +8,7 @@ release_branch = main
 # No `verify`: before cutting, a release runs the jobs below.
 
 # Not on crates.io: provui is consumed from git, by commit, so a tag is a name
-# for a commit and sets nothing off. provui-core 0.7.0 was the last version
-# uploaded.
+# for a commit and sets nothing off.
 publishes = false
 
 # CI. `.github/workflows/ci.yml` asks `ship ci --matrix` for these and runs one
@@ -49,7 +48,7 @@ job
 > > name = Docs
 > > run = RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps
 > *
-> > # `provui-core` is the crate that goes to crates.io, and it goes alone: a
+> > # `provui-core` is the crate a consumer builds, and it is built alone: a
 > > # consumer gets none of the features another member turns on beside it in
 > > # this workspace. Checking it by itself is what proves it builds the way a
 > > # consumer sees it.
@@ -57,7 +56,7 @@ job
 > > name = Package isolation
 > > run = cargo check -p provui-core --all-targets
 > *
-> > # The published crate alone, because the floor is a promise to its consumers
+> > # The consumed crate alone, because the floor is a promise to its consumers
 > > # and nothing else in the workspace is promised to anyone.
 > > #
 > > # The version is read from `[workspace.package] rust-version`, so the pin
