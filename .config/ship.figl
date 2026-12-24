@@ -42,11 +42,16 @@ job
 > > name = Tests
 > > run = cargo test --workspace
 > *
-> > # A broken intra-doc link is a broken promise on docs.rs, so it fails here
-> > # rather than being discovered after a publish.
+> > # A comment that names code by link names code that exists. Twice, because
+> > # each run misses what the other finds: the first is the docs a consumer
+> > # reads, where a link to a private item is broken; the second reads the
+> > # private items' comments too, where such a link is fine.
 > > id = docs
 > > name = Docs
-> > run = RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps
+> > run = '''
+RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps
+RUSTDOCFLAGS='-D warnings -A rustdoc::private_intra_doc_links' cargo doc --workspace --no-deps --document-private-items
+'''
 > *
 > > # `provui-core` is the crate a consumer builds, and it is built alone: a
 > > # consumer gets none of the features another member turns on beside it in
