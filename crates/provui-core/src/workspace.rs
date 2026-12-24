@@ -36,8 +36,8 @@ use flower_data::{Choice, Schema};
 use prov::index::FileIndex;
 use prov::workspace::FieldScopes;
 use prov::{
-    Backlink, Discovery, IdIndex, Settings, StdFs, Target, VocabularyShape, Workspace,
-    WorkspaceConfig, block_on, discover,
+    Backlink, Discovery, IdIndex, Settings, StdFs, Target, Workspace, WorkspaceConfig, block_on,
+    discover,
 };
 
 use crate::facets::Facets;
@@ -770,27 +770,9 @@ fn load_vocabularies(
     let mut loaded = Vocabularies::default();
     for (field, declarations) in &config.fields {
         for (index, spec) in declarations.iter().enumerate() {
-            let Some(pointer) = spec.vocabulary.as_deref() else {
-                continue;
-            };
-            // A reified vocabulary's terms are documents down the spanning
-            // tree, not rows in a flat store, so it is read a different way.
-            // Which one it is, prov reads off the store (a `vocabulary:` marker
-            // means a flat `terms:` store, anything else an index of term
-            // documents) — the same question, asked the same way, as prov's own
-            // loader, which is crate-private and so cannot be called here. A
-            // pointer that resolves to nothing readable falls to the flat
-            // loader, which answers `None` for it, as prov's does.
-            let vocabulary = block_on(async {
-                match ws.vocabulary_shape(root_doc, pointer).await? {
-                    Some(VocabularyShape::Reified) => {
-                        ws.load_reified_vocabulary(root_doc, field, spec).await
-                    }
-                    Some(VocabularyShape::Flat) | None => {
-                        ws.load_vocabulary(root_doc, pointer).await
-                    }
-                }
-            });
+            // prov's loader tells a flat `terms:` store from an index of term
+            // documents, and answers `None` for a field with no vocabulary.
+            let vocabulary = block_on(ws.load_field_vocabulary(root_doc, field, spec));
             if let Ok(Some(vocabulary)) = vocabulary {
                 loaded.insert(field.clone(), index, vocabulary);
             }

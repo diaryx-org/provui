@@ -57,7 +57,7 @@ use prov::workspace::FieldScopes;
 use prov::{Cardinality as ProvCardinality, FieldSpec, OpenClosed, Vocabulary, WorkspaceConfig};
 
 use crate::facets::{self, Facets};
-use crate::rules::{path, text, toggle};
+use crate::rules::{described, path, text, toggle};
 
 /// The vocabularies a workspace's field declarations point at, one per
 /// **declaration** rather than one per field.
@@ -322,12 +322,6 @@ fn rules_over<'a>(
 /// rather than costly — see [`Facet::managed`](crate::Facet::managed), which is
 /// the question a frontend asks before offering an edit at all.
 pub fn kernel_rules(config: &WorkspaceConfig) -> Vec<FieldRule> {
-    // A row that says what the key is for. `described` is the local shorthand
-    // for "the builder in `rules`, plus the one sentence a reader needs".
-    let described = |mut rule: FieldRule, why: &str| {
-        rule.present = std::mem::take(&mut rule.present).description(why);
-        rule
-    };
     let mut rules = vec![
         described(
             text(path(&[facets::TITLE_KEY]), "Title", Icon::Text),

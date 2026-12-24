@@ -56,6 +56,12 @@ pub fn term(value: &str, gloss: &str) -> Term {
     Term::value(value).description_opt((!gloss.is_empty()).then_some(gloss))
 }
 
+/// A rule with the one sentence a reader needs to use it.
+pub(crate) fn described(mut rule: FieldRule, why: &str) -> FieldRule {
+    rule.present = std::mem::take(&mut rule.present).description(why);
+    rule
+}
+
 /// A free-text field.
 pub fn text(at: PathPat, title: &str, icon: Icon) -> FieldRule {
     FieldRule::new(at)

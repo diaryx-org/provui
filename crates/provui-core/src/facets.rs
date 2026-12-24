@@ -42,7 +42,7 @@ use prov::{Cardinality, FieldSpec, OpenClosed, Relation, RelationSet, WorkspaceC
 
 /// The root's embedded policy block — prov's `prov:` key, one of the two homes
 /// workspace policy lives in.
-pub const POLICY_KEY: &str = "prov";
+pub const POLICY_KEY: &str = prov::config::ROOT_CONFIG_KEY;
 /// The document's stable identity.
 pub const IDENTITY_KEY: &str = "id";
 /// The name a nominal (`[[My File]]`) reference resolves against.
@@ -50,12 +50,12 @@ pub const TITLE_KEY: &str = "title";
 /// A sidecar's pointer at the opaque payload whose bytes are its body.
 pub const CONTENT_KEY: &str = "content";
 /// A manifest node's pointer at the store listing the directory it claims.
-pub const MANIFEST_KEY: &str = "manifest";
+pub const MANIFEST_KEY: &str = prov::prov_graph::manifest::MANIFEST_KEY;
 /// The declared-opacity marker: `true` says "read my payload as bytes, not as a
 /// document", and it wins over what the extension suggests.
 pub const ATTACHMENT_KEY: &str = "attachment";
 /// The recorded digest of the payload, maintained by prov's fixity pass.
-pub const CONTENT_HASH_KEY: &str = "content_hash";
+pub const CONTENT_HASH_KEY: &str = prov::inline::HASH_KEY;
 
 /// Which half of the opaque-payload axis a key is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

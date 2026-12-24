@@ -38,7 +38,8 @@ use flower_data::{Consequence, FieldType, Icon, Severity, Term, Tint};
 use prov::{FIELD_TYPES, WorkspaceConfig};
 
 use crate::rules::{
-    choice, choice_terms, costly, costly_when, open_choice_terms, path, present, term, text, toggle,
+    choice, choice_terms, costly, costly_when, described, open_choice_terms, path, present, term,
+    text, toggle,
 };
 
 /// The config-document keys the editor should show but refuse to edit: `spec` is
@@ -504,12 +505,6 @@ pub fn config_rules(config: &WorkspaceConfig) -> Vec<FieldRule> {
     ));
 
     rules
-}
-
-/// A rule with the one sentence a reader needs to use it.
-fn described(mut rule: FieldRule, why: &str) -> FieldRule {
-    rule.present = std::mem::take(&mut rule.present).description(why);
-    rule
 }
 
 /// What a filing entry's `field:` may name: any field this workspace declares.
