@@ -83,8 +83,8 @@ pub struct RelationFacet {
     /// along. At most one relation in a workspace is this.
     pub spanning: bool,
     /// Set when this relation is one of the **pointers** the root uses to find
-    /// the workspace's own machinery (`config`, `registry`, `recycle_bin`,
-    /// `history`, `about`). Followed one way and only from the root: the target
+    /// the workspace's own machinery (`config`, `registry`, `deletions` and its
+    /// legacy spelling `recycle_bin`, `history`, `about`). Followed one way and only from the root: the target
     /// is not content, carries no back-link, and is not in the spanning tree.
     pub pointer: bool,
     /// A human gloss of what the relation means, when the workspace declared one
@@ -397,6 +397,7 @@ fn relation_facet(
     let pointer = [
         relations.registry_relation(),
         relations.config_relation(),
+        relations.deletions_relation(),
         relations.recycle_relation(),
         relations.history_relation(),
         relations.about_relation(),
@@ -598,6 +599,20 @@ content_hash: sha256-abc
 
         let contents = facets.of_key("contents");
         assert!(!contents.relation().expect("relation").pointer);
+    }
+
+    /// The deletion log is reached through `deletions`, and through the legacy
+    /// `recycle_bin` only where a root has no `deletions`; both are pointers.
+    #[test]
+    fn both_spellings_of_the_deletions_pointer_are_machinery() {
+        let facets = Facets::default();
+        for key in ["deletions", "recycle_bin"] {
+            let facet = facets.of_key(key);
+            let relation = facet
+                .relation()
+                .unwrap_or_else(|| panic!("{key} is a relation"));
+            assert!(relation.pointer, "{key} points at machinery");
+        }
     }
 
     /// A path's facet is its top-level key's — which is also how flower scopes
